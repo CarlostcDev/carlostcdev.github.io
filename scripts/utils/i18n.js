@@ -46,7 +46,6 @@ export async function applyLanguage(language) {
     document.documentElement.lang = targetCode;
     translateDocument(translations, fallback);
     updateActiveLanguage(targetCode);
-    updateCvLink(targetCode);
     setStoredLanguage(targetCode);
     window.dispatchEvent(new CustomEvent("portfolio:languagechange", {detail: languageState}));
 }
@@ -186,16 +185,6 @@ function setStoredLanguage(language) {
     try {
         localStorage.setItem(STORAGE_KEY, language);
     } catch {}
-}
-
-function updateCvLink(language) {
-    const cv = document.querySelector('[data-i18n="shared.cv"]');
-    const info = config.info?.items?.find(
-        item => item.i18n === "shared.cv"
-    );
-
-    if (!cv || !info) return;
-    cv.href = `${info.href}_${language.toUpperCase()}.pdf`;
 }
 
 export async function loadLanguages() {
