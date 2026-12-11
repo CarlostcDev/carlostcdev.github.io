@@ -2,7 +2,7 @@
     position: fixed;
     bottom: 0;
     right: 5%;
-    width: 350px;
+    width: 400px;
     z-index: 1000;
 }
 
@@ -39,10 +39,9 @@
     transition: height 0.3s ease;
     background: var(--gray);
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     width: 100%;
     flex-direction: column;
-    padding: 0 10px;
     box-sizing: border-box;
 }
 
@@ -57,10 +56,16 @@
     flex: 1;
     min-height: 0;
     width: 100%;
+    padding: 0 10px;
+    box-sizing: border-box;
     overflow-y: auto;
+    overflow-x: hidden;
     display: flex;
     flex-direction: column;
     overscroll-behavior: contain;
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+    scrollbar-gutter: stable;
 }
 
 #ai-assistant .ai-form {
@@ -70,11 +75,11 @@
     box-sizing: border-box;
     background: var(--dark);
     border-radius: 20px;
-    margin: 0 0 10px;
+    margin: 0 10px 10px;
     justify-content: center;
     align-items: center;
     padding: 10px;
-    width: 100%;
+    width: calc(100% - 20px);
     gap: 5px;
 }
 
@@ -133,16 +138,33 @@
     fill: var(--primary);
 }
 
+#ai-assistant .messages::-webkit-scrollbar,
 #ai-assistant .ai-textarea::-webkit-scrollbar {
     width: 5px;
 }
 
-#ai-assistant .ai-textarea::-webkit-scrollbar-thumb {
-    background: var(--primary);
+#ai-assistant .message pre::-webkit-scrollbar {
+    height: 5px;
+}
+
+#ai-assistant .messages::-webkit-scrollbar-track,
+#ai-assistant .ai-textarea::-webkit-scrollbar-track,
+#ai-assistant .message pre::-webkit-scrollbar-track {
+    background: var(--dark);
     border-radius: 10px;
 }
 
-#ai-assistant .ai-textarea::-webkit-scrollbar-thumb:hover {
+#ai-assistant .messages::-webkit-scrollbar-thumb,
+#ai-assistant .ai-textarea::-webkit-scrollbar-thumb,
+#ai-assistant .message pre::-webkit-scrollbar-thumb {
+    background: var(--primary);
+    border-radius: 10px;
+    border: none;
+}
+
+#ai-assistant .messages::-webkit-scrollbar-thumb:hover,
+#ai-assistant .ai-textarea::-webkit-scrollbar-thumb:hover,
+#ai-assistant .message pre::-webkit-scrollbar-thumb:hover {
     background: var(--secondary);
     cursor: initial;
 }
@@ -231,20 +253,6 @@
     to {
         transform: rotate(360deg);
     }
-}
-
-#ai-assistant .messages::-webkit-scrollbar {
-    width: 5px;
-}
-
-#ai-assistant .messages::-webkit-scrollbar-thumb {
-    background: var(--primary);
-    border-radius: 10px;
-}
-
-#ai-assistant .messages::-webkit-scrollbar-thumb:hover {
-    background: var(--secondary);
-    cursor: initial;
 }
 
 #ai-assistant .message b {
@@ -336,18 +344,13 @@
     line-height: 1.5;
 }
 
-#ai-assistant .message pre::-webkit-scrollbar {
-    height: 5px;
-}
-
-#ai-assistant .message pre::-webkit-scrollbar-thumb {
-    background: var(--primary);
-    border-radius: 10px;
-}
-
-#ai-assistant .message pre::-webkit-scrollbar-thumb:hover {
-    background: var(--secondary);
-    cursor: initial;
+@supports not selector(::-webkit-scrollbar) {
+    #ai-assistant .messages,
+    #ai-assistant .ai-textarea,
+    #ai-assistant .message pre {
+        scrollbar-width: thin;
+        scrollbar-color: var(--primary) var(--dark);
+    }
 }
 
 @media (max-width: 820px) {
@@ -446,13 +449,14 @@
         min-height: 0;
         height: auto;
         border-radius: 0;
-        padding: 10px 15px env(safe-area-inset-bottom, 0px);
+        padding: 10px 0 env(safe-area-inset-bottom, 0px);
         gap: 10px;
     }
 
     #ai-assistant .messages {
         flex: 1;
         min-height: 0;
+        padding: 0 15px;
     }
 
     #ai-assistant .message {
@@ -468,7 +472,8 @@
     }
 
     #ai-assistant .ai-form {
-        margin-bottom: 10px;
+        width: calc(100% - 30px);
+        margin: 0 15px 10px;
     }
 
     #ai-assistant .ai-textarea {
