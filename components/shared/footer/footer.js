@@ -76,12 +76,20 @@ class Footer {
         social.innerHTML = socialHtml;
 
         stats.innerHTML = `
-        <h2 data-i18n="shared.stats">Estadísticas</h2>
-        <div class="image-stats">
-            <img src="https://streak-stats.demolab.com/?user=CarlostcDev&theme=dark"
-            data-i18n="shared.github-stats" data-i18n-attr="alt" width="75%" class="img"
-            loading="lazy" alt="GitHub contribution streak statistics for Carlos Tormo">
-        </div>`;
+    <h2 data-i18n="shared.stats">Estadísticas</h2>
+    <div class="image-stats">
+        <img data-i18n="shared.github-stats" data-i18n-attr="alt" class="img"
+        loading="lazy" alt="GitHub statistics for Carlos Tormo">
+        <a href="https://github.com/CarlostcDev" target="_blank" rel="noopener noreferrer" hidden>GitHub · CarlostcDev</a>
+    </div>`;
+
+        const statsImage = stats.querySelector("img");
+        const statsFallback = stats.querySelector(".image-stats a");
+        statsImage.addEventListener("error", () => {
+            statsImage.remove();
+            statsFallback.hidden = false;
+        }, { once: true });
+        statsImage.src = "https://raw.githubusercontent.com/CarlostcDev/CarlostcDev.github.io/HEAD/sources/profile/github-stats.svg";
     }
 
     #setYear() {
