@@ -21,7 +21,8 @@ class Footer {
         const stats = this.footer.querySelector("#stats");
         if (!info || !social || !stats) return;
 
-        const basePath = this.footer.dataset.subpage === "true" ? "../../" : "";
+        const isSubpage = this.footer.dataset.subpage === "true";
+        const basePath = isSubpage ? "../../" : "";
         const infoItems = config.info?.items;
         const infoLen = infoItems?.length ?? 0;
 
@@ -30,20 +31,21 @@ class Footer {
         for (let i = 0; i < infoLen; i++) {
             const item = infoItems[i];
             const isCV = item.i18n === "shared.cv";
+            if (isCV && isSubpage) continue;
             const rawHref = item.href;
             const hrefVal = rawHref && !isCV && !rawHref.startsWith("http") && !rawHref.startsWith("mailto:") && !rawHref.startsWith("tel:") ? `${basePath}${rawHref}` : isCV ? null : rawHref;
-            const hrefAttr = hrefVal != null ? `href="${hrefVal}"` : "";
+            const hrefAttr = isCV ? 'href="#"' : hrefVal != null ? `href="${hrefVal}"` : "";
             const idAttr = item.icon === "copy" ? 'id="copy-mail"' : "";
             const i18nAttr = item.i18n ? `data-i18n="${item.i18n}"` : "";
             const targetAttr = !isCV && item.href?.startsWith("http") ? 'target="_blank"' : "";
             const relAttr = targetAttr ? 'rel="noopener noreferrer"' : "";
 
             infoHtml += `
-                <div class="list">
-                    <svg class="icon" aria-hidden="true" focusable="false"><use href="${basePath}sources/svgs/sprite.svg#${item.icon}"></use></svg>
-                    <a ${idAttr} ${hrefAttr} ${targetAttr} ${relAttr} class="source" ${i18nAttr}>${item.text}</a>
-                    ${item.i18n === "shared.localtime" ? '<span id="localtime"></span>' : ""}
-                </div>`;
+            <div class="list">
+                <svg class="icon" aria-hidden="true" focusable="false"><use href="${basePath}sources/svgs/sprite.svg#${item.icon}"></use></svg>
+                <a ${idAttr} ${hrefAttr} ${targetAttr} ${relAttr} class="source" ${i18nAttr}>${item.text}</a>
+                ${item.i18n === "shared.localtime" ? '<span id="localtime"></span>' : ""}
+            </div>`;
         }
 
         infoHtml += "</div>";
@@ -62,24 +64,24 @@ class Footer {
             const relAttr = targetAttr && item.rel ? `rel="${item.rel}"` : "";
 
             socialHtml += `
-                <div class="button-item">
-                    <a ${hrefAttr} ${targetAttr} ${relAttr} class="${item.class}">
-                        <svg aria-hidden="true" focusable="false"><use href="${basePath}sources/svgs/sprite.svg#${item.icon}"></use></svg>
-                        ${item.i18n ? `<span data-i18n="${item.i18n}">${item.text}</span>` : item.text}
-                    </a>
-                </div>`;
+            <div class="button-item">
+                <a ${hrefAttr} ${targetAttr} ${relAttr} class="${item.class}">
+                    <svg aria-hidden="true" focusable="false"><use href="${basePath}sources/svgs/sprite.svg#${item.icon}"></use></svg>
+                    ${item.i18n ? `<span data-i18n="${item.i18n}">${item.text}</span>` : item.text}
+                </a>
+            </div>`;
         }
 
         socialHtml += "</div>";
         social.innerHTML = socialHtml;
 
         stats.innerHTML = `
-            <h2 data-i18n="shared.stats">Estadísticas</h2>
-            <div class="image-stats">
-                <img src="https://streak-stats.demolab.com/?user=CarlostcDev&theme=dark"
-                data-i18n="shared.github-stats" data-i18n-attr="alt" width="75%" class="img"
-                loading="lazy" alt="GitHub contribution streak statistics for Carlos Tormo">
-            </div>`;
+        <h2 data-i18n="shared.stats">Estadísticas</h2>
+        <div class="image-stats">
+            <img src="https://streak-stats.demolab.com/?user=CarlostcDev&theme=dark"
+            data-i18n="shared.github-stats" data-i18n-attr="alt" width="75%" class="img"
+            loading="lazy" alt="GitHub contribution streak statistics for Carlos Tormo">
+        </div>`;
     }
 
     #setYear() {

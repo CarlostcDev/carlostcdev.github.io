@@ -188,6 +188,7 @@
     border: 3px solid var(--black);
 }
 
+#footer #info [data-i18n="shared.cv"],
 #footer #copy-mail {
     cursor: pointer;
 }
