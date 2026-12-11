@@ -4,17 +4,33 @@
 @import url("../../styles/subindex.css");
 
 :root.dark-theme.blue-theme {
-    --background-image: url("../../sources/backgrounds/section/background-section-blue.webp");
+    --background-image: url("../../sources/backgrounds/body/dark-theme/background-body-theme-blue.webp");
 }
 
 :root.dark-theme.light-blue-theme {
-    --background-image: url("../../sources/backgrounds/section/background-section-light-blue.webp");
+    --background-image: url("../../sources/backgrounds/body/dark-theme/background-body-theme-light-blue.webp");
 }
 
 :root.dark-theme.green-theme {
-    --background-image: url("../../sources/backgrounds/section/background-section-green.webp");
+    --background-image: url("../../sources/backgrounds/body/dark-theme/background-body-theme-green.webp");
 }
 
 :root.dark-theme.purple-theme {
-    --background-image: url("../../sources/backgrounds/section/background-section-purple.webp");
+    --background-image: url("../../sources/backgrounds/body/dark-theme/background-body-theme-purple.webp");
+}
+
+:root.light-theme.blue-theme {
+    --background-image: url("../../sources/backgrounds/body/light-theme/background-body-theme-blue.webp");
+}
+
+:root.light-theme.light-blue-theme {
+    --background-image: url("../../sources/backgrounds/body/light-theme/background-body-theme-light-blue.webp");
+}
+
+:root.light-theme.green-theme {
+    --background-image: url("../../sources/backgrounds/body/light-theme/background-body-theme-green.webp");
+}
+
+:root.light-theme.purple-theme {
+    --background-image: url("../../sources/backgrounds/body/light-theme/background-body-theme-purple.webp");
 }
