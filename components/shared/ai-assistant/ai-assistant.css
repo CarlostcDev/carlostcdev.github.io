@@ -344,6 +344,33 @@
     line-height: 1.5;
 }
 
+#ai-assistant .chat-start {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    margin: 15px 0;
+    flex-shrink: 0;
+    user-select: none;
+}
+
+#ai-assistant .chat-start time {
+    font-size: 0.75rem;
+    color: var(--light);
+    opacity: 0.65;
+    white-space: nowrap;
+}
+
+#ai-assistant .chat-start::before,
+#ai-assistant .chat-start::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--light);
+    opacity: 0.25;
+}
+
 @supports not selector(::-webkit-scrollbar) {
     #ai-assistant .messages,
     #ai-assistant .ai-textarea,

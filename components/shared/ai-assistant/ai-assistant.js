@@ -7,10 +7,21 @@ class AiAssistant {
 
     init() {
         if (!this.aiAssistant) return;
+        this.#setChatStart();
         this.#toggleChat();
         this.#resizer();
         this.#keyboard();
         this.#sendMessage();
+    }
+
+    #isNearBottom(messages) {
+        return messages.scrollHeight - messages.scrollTop - messages.clientHeight <= 20;
+    }
+
+    #updateMessages(messages, update, force = false) {
+        const shouldScroll = force || this.#isNearBottom(messages);
+        update();
+        if (shouldScroll) messages.scrollTop = messages.scrollHeight;
     }
 
     #toggleChat() {
@@ -112,6 +123,7 @@ class AiAssistant {
             const loading = assistantMessage.querySelector(".message-loading");
 
             assistantMessage.hidden = true;
+            messages.scrollTop = messages.scrollHeight;
 
             let assistantText = "";
             let buffer = "";
@@ -119,16 +131,21 @@ class AiAssistant {
 
             const loadingTimeout = setTimeout(() => {
                 if (hasStarted) return;
-                assistantMessage.hidden = false;
-                loading.hidden = false;
-                messages.scrollTop = messages.scrollHeight;
+
+                this.#updateMessages(messages, () => {
+                    assistantMessage.hidden = false;
+                    loading.hidden = false;
+                });
             }, 1000);
 
             const stopLoading = () => {
                 clearTimeout(loadingTimeout);
                 hasStarted = true;
-                loading.hidden = true;
-                assistantMessage.hidden = false;
+
+                this.#updateMessages(messages, () => {
+                    loading.hidden = true;
+                    assistantMessage.hidden = false;
+                });
             };
 
             try {
@@ -155,14 +172,16 @@ class AiAssistant {
 
                 const writeText = async text => {
                     if (!text) return;
-                    stopLoading();
+                    if (!hasStarted) stopLoading();
 
                     const words = text.match(/\S+\s*|\s+/g) ?? [];
 
                     for (const word of words) {
                         assistantText += word;
-                        assistantContent.innerHTML = this.#parseMarkdown(assistantText);
-                        messages.scrollTop = messages.scrollHeight;
+
+                        this.#updateMessages(messages, () => {
+                            assistantContent.innerHTML = this.#parseMarkdown(assistantText);
+                        });
 
                         if (word.trim()) {
                             await new Promise(resolve => setTimeout(resolve, 60));
@@ -222,18 +241,24 @@ class AiAssistant {
                 }
 
                 stopLoading();
-                assistantContent.innerHTML = this.#parseMarkdown(assistantText);
+
+                this.#updateMessages(messages, () => {
+                    assistantContent.innerHTML = this.#parseMarkdown(assistantText);
+                });
+
                 this.conversationHistory.push({role: "model", parts: [{text: assistantText}]});
             } catch (error) {
                 stopLoading();
                 this.conversationHistory.pop();
                 console.error("Error del chatbot:", error);
-                assistantContent.innerHTML = this.#parseMarkdown(assistantText ? `${assistantText}\n\nError: ${error.message}` : `Error: ${error.message}`);
+
+                this.#updateMessages(messages, () => {
+                    assistantContent.innerHTML = this.#parseMarkdown(assistantText ? `${assistantText}\n\nError: ${error.message}` : `Error: ${error.message}`);
+                });
             } finally {
                 clearTimeout(loadingTimeout);
                 this.isSending = false;
                 textarea.dispatchEvent(new Event("input", {bubbles: true}));
-                messages.scrollTop = messages.scrollHeight;
             }
         });
     }
@@ -314,9 +339,31 @@ class AiAssistant {
         content.appendChild(messageText);
         message.appendChild(time);
         message.appendChild(content);
-        messages.appendChild(message);
-        messages.scrollTop = messages.scrollHeight;
+
+        this.#updateMessages(messages, () => {
+            messages.appendChild(message);
+        }, sender === "user");
+
         return message;
+    }
+
+    #setChatStart() {
+        const messages = this.aiAssistant.querySelector(".messages");
+        if (!messages || messages.children.length) return;
+
+        const divider = document.createElement("div");
+        divider.classList.add("chat-start");
+
+        const date = new Date();
+        const time = document.createElement("time");
+        time.dateTime = date.toISOString();
+        time.textContent = new Intl.DateTimeFormat(navigator.language, {
+            hour: "2-digit",
+            minute: "2-digit"
+        }).format(date);
+
+        divider.appendChild(time);
+        messages.appendChild(divider);
     }
 }
 
