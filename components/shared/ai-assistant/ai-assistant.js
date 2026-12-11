@@ -264,35 +264,73 @@ class AiAssistant {
     }
 
     #parseMarkdown(text) {
-        let html = this.#escapeHtml(text);
-        const codeBlocks = [];
-        const links = [];
+        const tokens = [];
 
-        html = html.replace(/```(?:[a-zA-Z0-9_+#.-]+)?\n?([\s\S]*?)```/g, (_, code) => {
-            const index = codeBlocks.length;
-            codeBlocks.push(`<pre><code>${code}</code></pre>`);
-            return `\uE000CODE${index}\uE001`;
+        const store = html => {
+            const index = tokens.length;
+            tokens.push(html);
+            return `\uE000TOKEN${index}\uE001`;
+        };
+
+        const createLink = (label, url) => {
+            try {
+                const parsed = new URL(/^www\./i.test(url) ? `https://${url}` : url);
+                if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+
+                const link = document.createElement("a");
+                link.href = parsed.href;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = label;
+                return link.outerHTML;
+            } catch {
+                return null;
+            }
+        };
+
+        let html = text.replace(/```(?:[a-zA-Z0-9_+#.-]+)?\n?([\s\S]*?)```/g, (_, code) => store(`<pre><code>${this.#escapeHtml(code)}</code></pre>`));
+
+        html = html.replace(/`([^`\n]+)`/g, (_, code) => {
+            const link = /^(?:https?:\/\/|www\.)[^\s<>]+$/i.test(code) ? createLink(code, code) : null;
+            return store(link ?? `<span class="underlined">${this.#escapeHtml(code)}</span>`);
         });
 
-        html = html.replace(/\[([^]]+)]\((https?:\/\/[^\s)]+)\)/g, (_, label, url) => {
-            const index = links.length;
-            const safeUrl = url.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-            links.push(`<a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${label}</a>`);
-            return `\uE000LINK${index}\uE001`;
+        html = html.replace(/\[([^\]\r\n]+)\]\(\s*((?:https?:\/\/|www\.)(?:[^\s<>()\uE000\uE001]+|\([^\s<>()]*\))+)\s*\)/gi, (match, label, url) => {
+            const link = createLink(label, url);
+            return link ? store(link) : match;
         });
 
+        html = html.replace(/<((?:https?:\/\/|www\.)[^\s<>\uE000\uE001]+)>/gi, (match, url) => {
+            const link = createLink(url, url);
+            return link ? store(link) : match;
+        });
+
+        html = html.replace(/\b(?:https?:\/\/|www\.)[^\s<>"'`\uE000\uE001]+/gi, match => {
+            let url = match.replace(/[.,!?;:*~]+$/, "");
+
+            while (url.endsWith(")") && (url.match(/\)/g)?.length ?? 0) > (url.match(/\(/g)?.length ?? 0)) {
+                url = url.slice(0, -1);
+            }
+
+            while (url.endsWith("]") && (url.match(/\]/g)?.length ?? 0) > (url.match(/\[/g)?.length ?? 0)) {
+                url = url.slice(0, -1);
+            }
+
+            const link = createLink(url, url);
+            return link ? store(link) + match.slice(url.length) : match;
+        });
+
+        html = this.#escapeHtml(html);
         html = html.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
         html = html.replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, "<i>$1</i>");
         html = html.replace(/~~(.+?)~~/g, "<del>$1</del>");
-        html = html.replace(/`([^`\n]+)`/g, '<span class="underlined">$1</span>');
         html = html.replace(/^### (.+)$/gm, "<h4>$1</h4>");
         html = html.replace(/^## (.+)$/gm, "<h3>$1</h3>");
         html = html.replace(/^# (.+)$/gm, "<h2>$1</h2>");
         html = html.replace(/^[-*] (.+)$/gm, "<li>$1</li>");
         html = html.replace(/(?:<li>.*<\/li>\n?)+/g, match => `<ul>${match.replace(/\n/g, "")}</ul>`);
         html = html.replace(/\n/g, "<br>");
-        html = html.replace(/\uE000LINK(\d+)\uE001/g, (match, index) => links[index] ?? match);
-        html = html.replace(/\uE000CODE(\d+)\uE001/g, (match, index) => codeBlocks[index] ?? match);
+        html = html.replace(/\uE000TOKEN(\d+)\uE001/g, (match, index) => tokens[index] ?? match);
         return html;
     }
 
