@@ -2,6 +2,7 @@ class AiAssistant {
     constructor() {
         this.aiAssistant = document.getElementById("ai-assistant");
         this.conversationHistory = [];
+        this.isSending = false;
     }
 
     init() {
@@ -15,10 +16,31 @@ class AiAssistant {
     #toggleChat() {
         const bar = this.aiAssistant.querySelector(".ai-assistant-bar");
         const chat = this.aiAssistant.querySelector(".ai-assistant-chat");
+        const messages = this.aiAssistant.querySelector(".messages");
         if (!bar || !chat) return;
-        bar.addEventListener("click", () => {
-            const isOpen = chat.classList.toggle("open");
+
+        const setOpen = isOpen => {
+            this.aiAssistant.classList.toggle("is-open", isOpen);
+            chat.classList.toggle("open", isOpen);
+            chat.inert = !isOpen;
             bar.setAttribute("aria-expanded", String(isOpen));
+
+            if (isOpen && messages) {
+                requestAnimationFrame(() => {
+                    messages.scrollTop = messages.scrollHeight;
+                });
+            }
+        };
+
+        bar.addEventListener("click", () => {
+            setOpen(!chat.classList.contains("open"));
+        });
+
+        document.addEventListener("keydown", e => {
+            if (e.key === "Escape" && chat.classList.contains("open")) {
+                setOpen(false);
+                bar.focus();
+            }
         });
     }
 
@@ -27,20 +49,28 @@ class AiAssistant {
         const form = this.aiAssistant.querySelector(".ai-form");
         const button = this.aiAssistant.querySelector(".ai-btn");
         if (!textarea || !form || !button) return;
+
         textarea.addEventListener("input", () => {
-            button.classList.toggle("active", textarea.value.trim().length > 0);
+            const isActive = textarea.value.trim().length > 0 && !this.isSending;
+            button.classList.toggle("active", isActive);
+            button.disabled = !isActive;
             textarea.style.height = "40px";
             const height = Math.min(Math.max(Math.ceil(textarea.scrollHeight / 20) * 20, 40), 100);
             textarea.style.height = `${height}px`;
         });
-        form.addEventListener("submit", e => {if (!textarea.value.trim()) e.preventDefault();});
+
+        form.addEventListener("submit", e => {
+            if (!textarea.value.trim() || this.isSending) e.preventDefault();
+        });
     }
 
     #keyboard() {
         const textarea = this.aiAssistant.querySelector(".ai-textarea");
         if (!textarea) return;
+
         textarea.addEventListener("keydown", e => {
-            if (e.key !== "Enter") return;
+            if (e.key !== "Enter" || e.isComposing) return;
+
             if (e.ctrlKey) {
                 e.preventDefault();
                 const start = textarea.selectionStart;
@@ -51,8 +81,9 @@ class AiAssistant {
                 textarea.dispatchEvent(new Event("input", {bubbles: true}));
                 return;
             }
+
             e.preventDefault();
-            if (textarea.value.trim()) textarea.closest("form")?.requestSubmit();
+            if (textarea.value.trim() && !this.isSending) textarea.closest("form")?.requestSubmit();
         });
     }
 
@@ -66,12 +97,39 @@ class AiAssistant {
         form.addEventListener("submit", async e => {
             e.preventDefault();
             const message = textarea.value.trim();
-            if (!message) return;
+            if (!message || this.isSending) return;
+
+            this.isSending = true;
             this.#addMessage(message, "user");
             this.conversationHistory.push({role: "user", parts: [{text: message}]});
             textarea.value = "";
             textarea.style.height = "40px";
             button.classList.remove("active");
+            button.disabled = true;
+
+            const assistantMessage = this.#addMessage("", "assistant");
+            const assistantContent = assistantMessage.querySelector(".message-text");
+            const loading = assistantMessage.querySelector(".message-loading");
+
+            assistantMessage.hidden = true;
+
+            let assistantText = "";
+            let buffer = "";
+            let hasStarted = false;
+
+            const loadingTimeout = setTimeout(() => {
+                if (hasStarted) return;
+                assistantMessage.hidden = false;
+                loading.hidden = false;
+                messages.scrollTop = messages.scrollHeight;
+            }, 1000);
+
+            const stopLoading = () => {
+                clearTimeout(loadingTimeout);
+                hasStarted = true;
+                loading.hidden = true;
+                assistantMessage.hidden = false;
+            };
 
             try {
                 const response = await fetch(
@@ -84,72 +142,98 @@ class AiAssistant {
                 );
 
                 if (!response.ok) {
-                    this.conversationHistory.pop();
                     const errorText = await response.text();
-                    console.error(`Error ${response.status}: ${errorText}`);
-                    this.#addMessage(`Error ${response.status}: ${errorText}`, "assistant");
-                    return;
+                    throw new Error(`${response.status}: ${errorText}`);
                 }
 
                 if (!response.body) {
-                    this.#addMessage("The server has not sent a stream.", "assistant");
-                    return;
+                    throw new Error("The server has not sent a stream.");
                 }
 
-                const assistantMessage = this.#addMessage("", "assistant");
                 const reader = response.body.getReader();
                 const decoder = new TextDecoder();
-                let buffer = "";
-                let textQueue = "";
-                let assistantText = "";
-                let isWriting = false;
 
-                const writeQueue = async () => {
-                    if (isWriting) return;
-                    isWriting = true;
-                    while (textQueue.length > 0) {
-                        const match = textQueue.match(/^\s*\S+(?:\s+|$)/);
-                        if (!match) break;
-                        const word = match[0];
-                        textQueue = textQueue.slice(word.length);
+                const writeText = async text => {
+                    if (!text) return;
+                    stopLoading();
+
+                    const words = text.match(/\S+\s*|\s+/g) ?? [];
+
+                    for (const word of words) {
                         assistantText += word;
-                        assistantMessage.innerHTML = this.#parseMarkdown(assistantText);
+                        assistantContent.innerHTML = this.#parseMarkdown(assistantText);
                         messages.scrollTop = messages.scrollHeight;
-                        await new Promise(resolve => setTimeout(resolve, 60));
-                    }
-                    isWriting = false;
-                };
 
-                while (true) {
-                    const {value, done} = await reader.read();
-                    if (done) break;
-                    buffer += decoder.decode(value, {stream: true});
-                    const lines = buffer.split("\n");
-                    buffer = lines.pop() ?? "";
-                    for (const line of lines) {
-                        if (!line.startsWith("data: ")) continue;
-                        const json = line.slice(6).trim();
-                        if (!json || json === "[DONE]") continue;
-                        try {
-                            const data = JSON.parse(json);
-                            const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-                            if (text) {textQueue += text; await writeQueue();}
-                        } catch (error) {
-                            console.error("Error procesando SSE:", error, json);
+                        if (word.trim()) {
+                            await new Promise(resolve => setTimeout(resolve, 60));
                         }
                     }
+                };
+
+                const processLine = async line => {
+                    if (!line.startsWith("data:")) return;
+                    const json = line.slice(5).trim();
+                    if (!json || json === "[DONE]") return;
+
+                    let data;
+
+                    try {
+                        data = JSON.parse(json);
+                    } catch (error) {
+                        console.error("Error procesando SSE:", error, json);
+                        return;
+                    }
+
+                    if (data.error) {
+                        throw new Error(data.error.message || "Unknown server error.");
+                    }
+
+                    const parts = data.candidates?.[0]?.content?.parts ?? [];
+                    const text = parts.filter(part => !part.thought).map(part => part.text ?? "").join("");
+                    if (text) await writeText(text);
+                };
+
+                try {
+                    while (true) {
+                        const {value, done} = await reader.read();
+                        if (done) break;
+
+                        buffer += decoder.decode(value, {stream: true});
+
+                        const lines = buffer.split("\n");
+                        buffer = lines.pop() ?? "";
+
+                        for (const line of lines) {
+                            await processLine(line);
+                        }
+                    }
+
+                    buffer += decoder.decode();
+
+                    for (const line of buffer.split("\n")) {
+                        await processLine(line);
+                    }
+                } finally {
+                    reader.releaseLock();
                 }
 
-                while (textQueue.length > 0) {
-                    await writeQueue();
-                    if (textQueue.length > 0) await new Promise(resolve => setTimeout(resolve, 30));
+                if (!assistantText.trim()) {
+                    throw new Error("The assistant has not sent a response.");
                 }
 
-                assistantMessage.innerHTML = this.#parseMarkdown(assistantText);
+                stopLoading();
+                assistantContent.innerHTML = this.#parseMarkdown(assistantText);
                 this.conversationHistory.push({role: "model", parts: [{text: assistantText}]});
             } catch (error) {
+                stopLoading();
+                this.conversationHistory.pop();
                 console.error("Error del chatbot:", error);
-                this.#addMessage(`Error: ${error.message}`, "assistant");
+                assistantContent.innerHTML = this.#parseMarkdown(assistantText ? `${assistantText}\n\nError: ${error.message}` : `Error: ${error.message}`);
+            } finally {
+                clearTimeout(loadingTimeout);
+                this.isSending = false;
+                textarea.dispatchEvent(new Event("input", {bubbles: true}));
+                messages.scrollTop = messages.scrollHeight;
             }
         });
     }
@@ -157,12 +241,21 @@ class AiAssistant {
     #parseMarkdown(text) {
         let html = this.#escapeHtml(text);
         const codeBlocks = [];
+        const links = [];
+
         html = html.replace(/```(?:[a-zA-Z0-9_+#.-]+)?\n?([\s\S]*?)```/g, (_, code) => {
             const index = codeBlocks.length;
             codeBlocks.push(`<pre><code>${code}</code></pre>`);
             return `\uE000CODE${index}\uE001`;
         });
-        html = html.replace(/\[([^]]+)]\((https?:\/\/[^\s)]+)\)/g, (_, label, url) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`);
+
+        html = html.replace(/\[([^]]+)]\((https?:\/\/[^\s)]+)\)/g, (_, label, url) => {
+            const index = links.length;
+            const safeUrl = url.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+            links.push(`<a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${label}</a>`);
+            return `\uE000LINK${index}\uE001`;
+        });
+
         html = html.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
         html = html.replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, "<i>$1</i>");
         html = html.replace(/~~(.+?)~~/g, "<del>$1</del>");
@@ -173,7 +266,8 @@ class AiAssistant {
         html = html.replace(/^[-*] (.+)$/gm, "<li>$1</li>");
         html = html.replace(/(?:<li>.*<\/li>\n?)+/g, match => `<ul>${match.replace(/\n/g, "")}</ul>`);
         html = html.replace(/\n/g, "<br>");
-        codeBlocks.forEach((codeBlock, index) => {html = html.replace(`\uE000CODE${index}\uE001`, codeBlock);});
+        html = html.replace(/\uE000LINK(\d+)\uE001/g, (match, index) => links[index] ?? match);
+        html = html.replace(/\uE000CODE(\d+)\uE001/g, (match, index) => codeBlocks[index] ?? match);
         return html;
     }
 
@@ -186,10 +280,40 @@ class AiAssistant {
     #addMessage(text, sender) {
         const messages = this.aiAssistant.querySelector(".messages");
         if (!messages) return null;
+
         const message = document.createElement("div");
         message.classList.add("message", `message-${sender}`);
-        if (sender === "assistant") message.innerHTML = this.#parseMarkdown(text);
-        else message.textContent = text;
+
+        const date = new Date();
+        const time = document.createElement("time");
+        time.classList.add("message-time");
+        time.dateTime = date.toISOString();
+        time.textContent = new Intl.DateTimeFormat(navigator.language, {
+            hour: "2-digit",
+            minute: "2-digit"
+        }).format(date);
+
+        const content = document.createElement("div");
+        content.classList.add("message-content");
+
+        if (sender === "assistant") {
+            const loading = document.createElement("div");
+            loading.classList.add("message-loading");
+            loading.setAttribute("role", "status");
+            loading.setAttribute("aria-label", "Loading");
+            loading.hidden = true;
+            content.appendChild(loading);
+        }
+
+        const messageText = document.createElement("div");
+        messageText.classList.add("message-text");
+
+        if (sender === "assistant") messageText.innerHTML = this.#parseMarkdown(text);
+        else messageText.textContent = text;
+
+        content.appendChild(messageText);
+        message.appendChild(time);
+        message.appendChild(content);
         messages.appendChild(message);
         messages.scrollTop = messages.scrollHeight;
         return message;
