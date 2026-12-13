@@ -126,6 +126,31 @@
       { "name": "MongoDB", "class": "databases-mongodb" },
       { "name": "Redis", "class": "databases-redis" },
       { "name": "MongoDB Atlas", "class": "databases-mongodb-atlas" }
+    ],
+    "kotlin": [
+      { "name": "Kotlin", "class": "kotlin-language" },
+      { "name": "Jetpack Compose", "class": "kotlin-jetpack-compose" },
+      { "name": "Multiplatform Compose", "class": "kotlin-multiplarform-compose" },
+      { "name": "State Hoisting", "class": "kotlin-state-hoisting" },
+      { "name": "Composables", "class": "kotlin-composables" },
+      { "name": "MVVM Architecture", "class": "kotlin-mvvm" },
+      { "name": "Navigation 3", "class": "kotlin-navigation-3" },
+      { "name": "Hilt", "class": "kotlin-hilt" },
+      { "name": "Coroutines", "class": "kotlin-coroutines" },
+      { "name": "Retrofit", "class": "kotlin-retrofit" },
+      { "name": "Repository Pattern", "class": "kotlin-repository-pattern" },
+      { "name": "Intents", "class": "kotlin-intents" },
+      { "name": "Room", "class": "kotlin-room" },
+      { "name": "DataStore", "class": "kotlin-datastore" },
+      { "name": "Firebase", "class": "kotlin-firebase" },
+      { "name": "Coil", "class": "kotlin-coil" },
+      { "name": "Android Studio", "class": "kotlin-android-studio" },
+      { "name": "Gradle", "class": "kotlin-gradle" },
+      { "name": "Lambdas", "class": "kotlin-lambdas" },
+      { "name": "POO", "class": "kotlin-poo" },
+      { "name": "Collections", "class": "kotlin-collections" },
+      { "name": "Null Safety", "class": "kotlin-null-safety" },
+      { "name": "Generics", "class": "kotlin-generics" }
     ]
   },
 

@@ -1,4 +1,12 @@
 #skills {
+    background: var(--transparent);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 50px;
+}
+
+#skills > .container {
     width: min(100% - 2rem, 1200px);
     display: grid;
     grid-template-columns: repeat(2, 1fr);
