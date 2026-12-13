@@ -13,7 +13,7 @@ class Project {
     async init() {
         if (!this.projectsElement) return;
         this.data = await this.#getProjects();
-        this.#render(this.data);
+        this.#filter();
         this.#setupEvents();
     }
 
@@ -88,7 +88,6 @@ class Project {
             const value = Number(e.target.value);
             this.activeFilters = this.activeFilters.filter(filter => filter.prop !== prop);
             if (value > 0) this.activeFilters.push({prop, value});
-            this.#updateButtonStates();
             this.#filter();
         });
         this.#updateRangeUI();
@@ -106,7 +105,6 @@ class Project {
             else this.activeFilters.push({prop, value});
         }
 
-        this.#updateButtonStates();
         this.#filter();
     }
 
@@ -119,7 +117,7 @@ class Project {
         this.rangeInput.style.setProperty("--value-percent", `${percent}%`);
         if (!this.rangeTooltip) return;
         this.rangeTooltip.textContent = value >= 50 ? `+${value}` : value;
-        const thumbWidth = 10;
+        const thumbWidth = 14;
         const availableWidth = this.rangeInput.clientWidth - thumbWidth;
         const leftPosition = (percent / 100) * availableWidth + thumbWidth / 2;
         this.rangeTooltip.style.left = `${leftPosition}px`;
@@ -141,12 +139,11 @@ class Project {
             this.#updateRangeUI();
         }
         if (this.rangeTooltip) this.rangeTooltip.hidden = true;
-        this.#updateButtonStates();
         this.#filter();
     }
 
     #updateButtonStates() {
-        document.querySelectorAll(".filter-btn").forEach(btn => {
+        this.projectsElement.querySelectorAll(".filter-btn").forEach(btn => {
             const {sort, order, prop, value} = btn.dataset;
             let active;
             if (sort) {
@@ -155,9 +152,48 @@ class Project {
             } else active = this.activeFilters.some(filter => filter.prop === prop && filter.value === value);
             btn.classList.toggle("active", active);
         });
+
+        this.projectsElement.querySelectorAll(".filter-select").forEach(details => {
+            const range = details.querySelector(".filter-range");
+            const active = details.querySelector(".filter-btn.active") !== null ||
+                (range !== null && this.activeFilters.some(filter => filter.prop === range.dataset.prop));
+            details.classList.toggle("active", active);
+        });
+
+        const reset = this.projectsElement.querySelector(".reset-filters");
+        const hasFilters = this.activeFilters.length > 0 || this.currentSort !== null || this.searchQuery !== "";
+        if (reset) {
+            reset.classList.toggle("active", hasFilters);
+            reset.disabled = !hasFilters;
+        }
     }
 
     #filter() {
+        this.#updateButtonStates();
+
+        const databases = [
+            "sql", "nosql", "database", "databases", "rdbms", "dbms",
+            "mysql", "mysql-server", "mariadb", "postgresql", "postgres", "pgsql",
+            "sqlite", "sqlite3", "oracle", "oracle-db", "oracle-database",
+            "sql-server", "sqlserver", "mssql", "microsoft-sql-server",
+            "plsql", "pl-sql", "tsql", "t-sql", "h2", "hsqldb", "derby",
+            "db2", "ibm-db2", "firebird", "informix", "sybase", "access", "ms-access",
+            "cockroachdb", "tidb", "yugabytedb", "duckdb", "singlestore",
+            "mongodb", "mongodb-atlas", "mongo", "redis", "valkey",
+            "dynamodb", "aws-dynamodb", "cassandra", "apache-cassandra",
+            "couchdb", "couchbase", "firestore", "firebase", "firebase-realtime-database",
+            "neo4j", "arangodb", "orientdb", "memcached", "scylladb",
+            "hbase", "apache-hbase", "riak", "ravendb", "rethinkdb",
+            "cosmosdb", "azure-cosmos-db", "amazon-documentdb", "documentdb",
+            "influxdb", "timescaledb", "prometheus", "opentsdb", "questdb",
+            "clickhouse", "snowflake", "bigquery", "redshift", "teradata",
+            "elasticsearch", "opensearch", "solr",
+            "pinecone", "qdrant", "weaviate", "milvus", "chromadb", "pgvector",
+            "surrealdb", "leveldb", "rocksdb", "lmdb", "realm",
+            "supabase", "neon", "planetscale", "turso", "libsql",
+            "room", "objectbox", "aws-rds", "amazon-rds", "aurora", "amazon-aurora"
+        ];
+
         let result = [...this.data];
         if (this.searchQuery) {
             result = result.filter(project =>
@@ -170,7 +206,12 @@ class Project {
                 this.activeFilters.every(({prop, value}) => {
                     const property = project[prop];
                     if (typeof property === "number") return property >= Number(value);
-                    if (Array.isArray(property)) return property.some(item => String(item).toLowerCase() === String(value).toLowerCase());
+                    if (Array.isArray(property)) {
+                        if (prop === "topics" && value === "sql") {
+                            return property.some(item => databases.includes(String(item).toLowerCase()));
+                        }
+                        return property.some(item => String(item).toLowerCase() === String(value).toLowerCase());
+                    }
                     return String(property).toLowerCase() === String(value).toLowerCase();
                 })
             );

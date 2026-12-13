@@ -120,8 +120,8 @@
     },
     "projects": {
       "sort": "정렬",
-      "desc": "내림차순",
-      "asc": "오름차순",
+      "desc": "최신순",
+      "asc": "오래된순",
       "stars": "Star 수",
       "language": "언어",
       "reset": "초기화",

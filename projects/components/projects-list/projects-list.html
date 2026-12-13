@@ -17,7 +17,7 @@
         </summary>
         <div class="filter-options range-container">
             <div class="range-wrapper">
-                <span class="range-tooltip hidden" id="range-tooltip">0</span>
+                <span class="range-tooltip" id="range-tooltip" hidden>0</span>
                 <input class="filter-range" type="range" min="0" max="50" step="5" value="0" data-prop="stars" aria-label="Minimum stars">
             </div>
         </div>
@@ -42,7 +42,15 @@
                 <span class="filter-switch" aria-hidden="true"></span>
             </button>
             <button class="filter-btn" type="button" data-prop="topics" data-value="sql">
-                <span>SQL</span>
+                <span>Database</span>
+                <span class="filter-switch" aria-hidden="true"></span>
+            </button>
+            <button class="filter-btn" type="button" data-prop="topics" data-value="kotlin">
+                <span>Kotlin</span>
+                <span class="filter-switch" aria-hidden="true"></span>
+            </button>
+            <button class="filter-btn" type="button" data-prop="topics" data-value="dart">
+                <span>Dart</span>
                 <span class="filter-switch" aria-hidden="true"></span>
             </button>
         </div>
@@ -54,7 +62,7 @@
         <svg class="clear" aria-hidden="true" focusable="false"><use href="../sources/svgs/sprite.svg#close"></use></svg>
     </div>
 
-    <button class="reset-filters" type="button">
+    <button class="reset-filters" type="button" disabled>
         <svg class="reset-svg" aria-hidden="true" focusable="false"><use href="../sources/svgs/sprite.svg#reset"></use></svg>
         <span class="reset-text" data-i18n="projects.projects.reset">Reset</span>
     </button>

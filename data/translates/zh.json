@@ -120,8 +120,8 @@
     },
     "projects": {
       "sort": "排序",
-      "desc": "降序",
-      "asc": "升序",
+      "desc": "最新",
+      "asc": "最早",
       "stars": "Star 数",
       "language": "编程语言",
       "reset": "重置",

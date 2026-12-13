@@ -120,8 +120,8 @@
     },
     "projects": {
       "sort": "Trier",
-      "desc": "Décroissant",
-      "asc": "Croissant",
+      "desc": "Récent",
+      "asc": "Ancien",
       "stars": "Étoiles",
       "language": "Langage",
       "reset": "Réinitialiser",

@@ -120,8 +120,8 @@
     },
     "projects": {
       "sort": "並び替え",
-      "desc": "降順",
-      "asc": "昇順",
+      "desc": "新しい順",
+      "asc": "古い順",
       "stars": "Star数",
       "language": "言語",
       "reset": "リセット",

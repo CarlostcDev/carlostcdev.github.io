@@ -6,7 +6,7 @@
     gap: 40px;
     width: 100%;
     padding: 50px;
-    background: linear-gradient(to bottom, var(--transparent), black);
+    background: linear-gradient(to bottom, var(--black) 0%, var(--transparent) 100%);
     position: relative;
     z-index: 10;
 }
@@ -330,7 +330,7 @@
     pointer-events: none;
 }
 
-#projects-list .range-tooltip.hidden {
+#projects-list .range-tooltip[hidden] {
     display: none;
 }
 
@@ -399,12 +399,8 @@
     transition: var(--transition);
 }
 
-#projects-list .reset-filters:hover {
-    background: var(--gray);
-}
-
-#projects-list .reset-filters:hover .reset-svg {
-    color: var(--primary);
+#projects-list .reset-filters:disabled {
+    cursor: not-allowed;
 }
 
 #projects-list #loader {
@@ -419,6 +415,27 @@
 
 #projects-list #loader.hidden {
     display: none;
+}
+
+#projects-list .reset-filters.active,
+#projects-list .filter-select.active > summary {
+    background: var(--primary);
+}
+
+#projects-list .reset-filters.active:hover,
+#projects-list .filter-select.active > summary:hover {
+    background: var(--secondary);
+}
+
+#projects-list .reset-filters.active .reset-text,
+#projects-list .filter-select.active > summary span {
+    color: var(--black);
+}
+
+#projects-list .reset-filters.active .reset-svg,
+#projects-list .filter-select.active > summary .filter-svg {
+    color: var(--black);
+    fill: var(--black);
 }
 
 @keyframes rotate {
