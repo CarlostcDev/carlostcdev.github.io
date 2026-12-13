@@ -15,7 +15,13 @@
       "h1": "CarlostcDev의 프로젝트",
       "description": "웹, 백엔드, 데이터베이스 및 애플리케이션 개발을 포함한 Carlos Tormo Castaño의 소프트웨어 개발 프로젝트를 살펴보세요."
     },
-    "copyright": "All rights non-reserved."
+    "copyright": "All rights non-reserved.",
+    "themes": {
+      "blue-theme": "파란색",
+      "green-theme": "초록색",
+      "purple-theme": "보라색",
+      "light-blue-theme": "하늘색"
+    }
   },
   "shared": {
     "home": "홈",

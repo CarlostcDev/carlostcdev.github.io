@@ -15,7 +15,13 @@
       "h1": "CarlostcDevのプロジェクト",
       "description": "Web、バックエンド、データベース、アプリケーション開発を含む、カルロス・トルモ・カスタニョのソフトウェア開発プロジェクトをご覧ください。"
     },
-    "copyright": "All rights non-reserved."
+    "copyright": "All rights non-reserved.",
+    "themes": {
+      "blue-theme": "青",
+      "green-theme": "緑",
+      "purple-theme": "紫",
+      "light-blue-theme": "水色"
+    }
   },
   "shared": {
     "home": "ホーム",

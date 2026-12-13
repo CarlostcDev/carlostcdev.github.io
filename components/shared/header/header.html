@@ -3,11 +3,20 @@
     <div class="menu-container">
         <ul class="menu-options" id="menu-options"></ul>
     </div>
-    <div class="lang-dropdown">
-        <button class="lang-selected" id="langSelected" type="button" aria-haspopup="listbox" aria-expanded="false">
-            <span data-i18n="global.language" class="language">English</span>
-            <span class="arrow" aria-hidden="true"></span>
-        </button>
-        <ul class="lang-options" role="listbox" hidden></ul>
+    <div class="header-options">
+        <div class="color-theme-dropdown">
+            <button class="color-theme-selected" type="button" aria-label="Select color theme" aria-expanded="false">
+                <span class="color-theme-name"></span>
+                <span class="arrow" aria-hidden="true"></span>
+            </button>
+            <ul class="color-theme-options" hidden></ul>
+        </div>
+        <div class="lang-dropdown">
+            <button class="lang-selected" id="langSelected" type="button" aria-haspopup="listbox" aria-expanded="false">
+                <span data-i18n="global.language" class="language">English</span>
+                <span class="arrow" aria-hidden="true"></span>
+            </button>
+            <ul class="lang-options" role="listbox" hidden></ul>
+        </div>
     </div>
 </nav>

@@ -15,7 +15,13 @@
       "h1": "CarlostcDev 的项目作品",
       "description": "探索 Carlos Tormo Castaño 的软件开发项目，涵盖 Web 开发、后端、数据库及应用程序开发。"
     },
-    "copyright": "保留所有非独家权利。"
+    "copyright": "保留所有非独家权利。",
+    "themes": {
+      "blue-theme": "蓝色",
+      "green-theme": "绿色",
+      "purple-theme": "紫色",
+      "light-blue-theme": "浅蓝色"
+    }
   },
   "shared": {
     "home": "首页",

@@ -15,7 +15,13 @@
       "h1": "Projekte von CarlostcDev",
       "description": "Entdecken Sie die Softwareentwicklungsprojekte von Carlos Tormo Castaño, einschließlich Web-, Backend-, Datenbank- und Anwendungsentwicklung."
     },
-    "copyright": "Alle Rechte nicht vorbehalten."
+    "copyright": "Alle Rechte nicht vorbehalten.",
+    "themes": {
+      "blue-theme": "Blau",
+      "green-theme": "Grün",
+      "purple-theme": "Violett",
+      "light-blue-theme": "Hellblau"
+    }
   },
   "shared": {
     "home": "Startseite",

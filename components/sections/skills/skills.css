@@ -94,7 +94,7 @@
 }
 
 @media (max-width: 820px) {
-    #skills {
+    #skills > .container {
         grid-template-columns: 1fr;
     }
 }
