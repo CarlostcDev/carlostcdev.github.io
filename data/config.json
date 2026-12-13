@@ -196,14 +196,18 @@
         { "name": "HTML", "class": "html" },
         { "name": "CSS", "class": "css" },
         { "name": "MariaDB", "class": "mariadb" },
-        { "name": "PL/SQL", "class": "pl-sql" },
+        { "name": "MySQL", "class": "mysql" },
         { "name": "MongoDB", "class": "mongodb" },
-        { "name": "Redis", "class": "redis" },
-        { "name": "JavaFX", "class": "javafx" },
-        { "name": "Shell Scripting", "class": "shell-scripting" },
-        { "name": "JUnit", "class": "junit" },
         { "name": "Git", "class": "git" },
-        { "name": "AWS", "class": "aws" }
+        { "name": "JUnit", "class": "junit" },
+        { "name": "AWS", "class": "aws" },
+        { "name": "Kotlin", "class": "kotlin" },
+        { "name": "JCompose", "class": "jetpack-compose" },
+        { "name": "Dart", "class": "dart" },
+        { "name": "Flutter", "class": "flutter" },
+        { "name": "Figma", "class": "figma" },
+        { "name": "Spring Boot", "class": "spring-boot" },
+        { "name": "Docker", "class": "docker" }
       ]
     },
     {
@@ -218,9 +222,9 @@
         {"i18n": "portfolio.education.smr.phrase4", "text": "Network traffic monitoring and analysis with Wireshark, implementing cybersecurity measures using firewalls, antivirus solutions, and vulnerability analysis tools like OpenVAS."},
         {"i18n": "portfolio.education.smr.phrase5", "text": "Administration of operating systems, server environments, development tools, and IT infrastructures."}
       ],
-      "range-years": "2023-2025",
+      "range-years": "2023 - 2025",
       "technologies": [
-        { "name": "nftables", "class": "nftables" },
+        { "name": "NFTables", "class": "nftables" },
         { "name": "Linux", "class": "linux" },
         { "name": "Wireshark", "class": "wireshark" },
         { "name": "Windows Server", "class": "windows-server" },

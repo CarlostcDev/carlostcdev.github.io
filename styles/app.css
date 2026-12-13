@@ -47,6 +47,7 @@ body {
 .html { background: #f16529; }
 .css { background: #0096dc; }
 .mariadb { background: #015777; }
+.mysql { background: #4479a1; }
 .pl-sql { background: #ff0000; }
 .mongodb { background: #6cac48; }
 .redis { background: #ff4438; }
@@ -82,6 +83,11 @@ body {
 .gemini { background: #0a91f4; }
 .scss { background: #cd669a; }
 .cloudflare-workers { background: #f08c1e; }
+.kotlin { background: #7f52ff; }
+.jetpack-compose { background: #4285f4; color: var(--dark-gray); }
+.dart { background: #00b4ab; color: var(--dark-gray); }
+.flutter { background: #02569b; }
+.figma { background: #ff7262; color: var(--dark-gray); }
 
 #separator {
     position: relative;
