@@ -597,7 +597,7 @@ class Footer {
                 content
             };
 
-            pdf.createPdf(docDefinition).download(`CV-Carlos-Tormo-Castano-${new Date().getFullYear()}.pdf`);
+            pdf.createPdf(docDefinition).download(`CV_Carlos-Tormo-Castano_${new Date().getFullYear()}.pdf`);
         });
     }
 }
